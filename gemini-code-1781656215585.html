@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Servidor Financeiro</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: #131a26;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            --border-color: #1e293b;
+            
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+            opacity: 0;
+            animation: fadeInPage 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInPage {
+            to { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* Dashboard de Cards com Efeitos */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: #334155;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .card:hover::before {
+            width: 6px;
+        }
+
+        .card.salario::before { background-color: var(--primary); }
+        .card.disponivel::before { background-color: var(--warning); }
+        .card.reservas::before { background-color: var(--purple); }
+        .card.lazer::before { background-color: var(--success); }
+
+        .card h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease;
+        }
+
+        /* Layout Principal */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 32px;
+            animation: fadeIn 0.8s ease-out 0.4s backwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .main-content { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        /* Formulários com Efeitos Neon */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+            background-color: #0e1422;
+        }
+
+        /* Botão com efeito Shimmer/Brilho */
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        button:hover { 
+            background-color: #2563eb; 
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+        
+        button:active { transform: scale(0.98); }
+
+        /* Brilho passando pelo botão ao carregar/focar */
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 120%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transform: skewX(-20px);
+        }
+
+        button:hover::after {
+            animation: shine 1.2s ease;
+        }
+
+        @keyframes shine {
+            100% { left: 150%; }
+        }
+        
+        .btn-danger {
+            background-color: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            margin-top: 30px;
+            box-shadow: none;
+        }
+        .btn-danger:hover { 
+            background-color: var(--danger); 
+            color: white;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Tabelas Dinâmicas */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s ease;
+        }
+
+        table th { 
+            background-color: rgba(11, 15, 25, 0.5); 
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        table tbody tr {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        table tbody tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: #ffffff;
+        }
+
+        table td {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💰 Meu Sistema Financeiro</h1>
+        <p>Autonomia e flexibilidade para gerenciar sua margem real</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="card salario">
+            <h3>💵 Salário Base</h3>
+            <div class="value" id="card-salario">R$ 0,00</div>
+        </div>
+        <div class="card disponivel">
+            <h3>📉 Disponível (Pós-Obrigatórios)</h3>
+            <div class="value" id="card-disponivel">R$ 0,00</div>
+        </div>
+        <div class="card reservas">
+            <h3>🐷 Em Reservas</h3>
+            <div class="value" id="card-reservas">R$ 0,00</div>
+        </div>
+        <div class="card lazer">
+            <h3>🎯 Margem de Lazer Livre</h3>
+            <div class="value" id="card-lazer">R$ 0,00</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="panel">
+            <h2>Gestão de Caixa</h2>
+            
+            <div class="form-group">
+                <label for="salario-input">Atualizar Salário Base (R$):</label>
+                <input type="number" id="salario-input" placeholder="Ex: 3500" step="100">
+            </div>
+            <button onclick="salvarSalario()">Definir Salário</button>
+            
+            <hr style="margin: 30px 0; border: 0; border-top: 1px solid var(--border-color);">
+
+            <h3>Adicionar Gasto / Destinação</h3>
+            <div class="form-group">
+                <label for="tipo-gasto">Categoria:</label>
+                <select id="tipo-gasto">
+                    <option value="Obrigatório">Obrigatório (Contas/Fixos)</option>
+                    <option value="Reserva">Reserva (Investimentos/Poupança)</option>
+                    <option value="Custos Diários">Custos Diários (Mercado/Rua)</option>
+                    <option value="Lazer">Lazer (Margem Livre Usada)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="desc-gasto">Descrição:</label>
+                <input type="text" id="desc-gasto" placeholder="Ex: Aluguel, Cinema, Luz">
+            </div>
+            <div class="form-group">
+                <label for="valor-gasto">Valor (R$):</label>
+                <input type="number" id="valor-gasto" placeholder="Ex: 150" step="10">
+            </div>
+            <button onclick="adicionarGasto()">Adicionar Registro</button>
+
+            <button class="btn-danger" onclick="limparSistema()">🔴 Resetar Todo o Mês</button>
+        </div>
+
+        <div class="panel">
+            <h2>📋 Extrato Detalhado do Mês</h2>
+            <div class="table-container">
+                <table id="tabela-gastos">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let financeData = JSON.parse(localStorage.getItem('financeData')) || {
+        salario: 0,
+        gastos: []
+    };
+
+    function atualizarDashboard() {
+        const salario = financeData.salario;
+        
+        let obrigatorios = 0;
+        let reservas = 0;
+        let custosDiarios = 0;
+        let lazerGasto = 0;
+
+        financeData.gastos.forEach(gasto => {
+            if (gasto.categoria === 'Obrigatório') obrigatorios += gasto.valor;
+            if (gasto.categoria === 'Reserva') reservas += gasto.valor;
+            if (gasto.categoria === 'Custos Diários') custosDiarios += gasto.valor;
+            if (gasto.categoria === 'Lazer') lazerGasto += gasto.valor;
+        });
+
+        const totalDisponivel = salario - obrigatorios;
+        const margemLazerRestante = totalDisponivel - reservas - custosDiarios - lazerGasto;
+
+        document.getElementById('card-salario').innerText = formatarMoeda(salario);
+        document.getElementById('card-disponivel').innerText = formatarMoeda(totalDisponivel);
+        document.getElementById('card-reservas').innerText = formatarMoeda(reservas);
+        document.getElementById('card-lazer').innerText = formatarMoeda(margemLazerRestante);
+
+        const cardLazer = document.getElementById('card-lazer');
+        if(margemLazerRestante < 0) {
+            cardLazer.style.color = 'var(--danger)';
+        } else {
+            cardLazer.style.color = 'var(--success)';
+        }
+
+        atualizarTabela();
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function salvarSalario() {
+        const input = document.getElementById('salario-input');
+        const valor = parseFloat(input.value);
+        if (!isNaN(valor) && valor >= 0) {
+            financeData.salario = valor;
+            salvarNoLocalStorage();
+            atualizarDashboard();
+            input.value = '';
+        } else {
+            alert("Por favor, digite um valor de salário válido.");
+        }
+    }
+
+    function adicionarGasto() {
+        const categoria = document.getElementById('tipo-gasto').value;
+        const descricao = document.getElementById('desc-gasto').value;
+        const valor = parseFloat(document.getElementById('valor-gasto').value);
+
+        if (descricao.trim() !== '' && !isNaN(valor) && valor > 0) {
+            financeData.gastos.push({ categoria, descricao, valor });
+            salvarNoLocalStorage();
+            atualizarDashboard();
+            
+            document.getElementById('desc-gasto').value = '';
+            document.getElementById('valor-gasto').value = '';
+        } else {
+            alert("Preencha a descrição e insira um valor válido maior que zero.");
+        }
+    }
+
+    function atualizarTabela() {
+        const tbody = document.getElementById('tabela-gastos').getElementsByTagName('tbody')[0];
+        tbody.innerHTML = '';
+
+        [...financeData.gastos].reverse().forEach(gasto => {
+            let row = tbody.insertRow();
+            let cellCat = row.insertCell(0);
+            let cellDesc = row.insertCell(1);
+            let cellVal = row.insertCell(2);
+
+            cellCat.innerText = gasto.categoria;
+            cellDesc.innerText = gasto.descricao;
+            cellVal.innerText = formatarMoeda(gasto.valor);
+        });
+    }
+
+    function salvarNoLocalStorage() {
+        localStorage.setItem('financeData', JSON.stringify(financeData));
+    }
+
+    function limparSistema() {
+        if(confirm("Tem certeza que deseja apagar todos os dados registrados deste mês?")) {
+            financeData = { salario: 0, gastos: [] };
+            salvarNoLocalStorage();
+            atualizarDashboard();
+        }
+    }
+
+    atualizarDashboard();
+</script>
+
+</body>
+</html>
